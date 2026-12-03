@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-**Status: DRAFT (controls fixed).** Sections C1–C4 are fixed now, as required by the Module Leader's
+**Status: FROZEN on 03 Dec 2026 (section F filled in).** Sections C1–C4 are fixed now, as required by the Module Leader's
 approval of 28 Oct 2026 (`docs/approval/2026-10-28-module-leader-approval.md`). Section F is filled in
 once, after model selection at the data cut-off. That commit is tagged `protocol-frozen` before any
 final test prediction is made. Nothing in this file changes after the tag.
@@ -105,9 +105,9 @@ collected weather-model data for ten fixed monitored points.
 | Item | Value |
 |---|---|
 | Last included night / final collection time | 2 Dec 2026 / 3 Dec 2026 08:15 Asia/Tashkent (D013, approved 19 Nov; originally 30 Nov / 1 Dec, D006) |
-| N complete calendar nights, k test nights | |
-| Training nights (dates) / test nights (dates) | |
-| Selected model and settings | |
-| Cross-validation MAE of M1 and M2 | |
+| N complete calendar nights, k test nights | N = 19, k = 5 |
+| Training nights (dates) / test nights (dates) | 2026-11-12, 2026-11-13, 2026-11-14, 2026-11-15, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-22, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27 / 2026-11-28, 2026-11-29, 2026-11-30, 2026-12-01, 2026-12-02 |
+| Selected model and settings | M1 (alpha=10.0) |
+| Cross-validation MAE of M1 and M2 | M1 (alpha=10.0): 1.535 °C; M2 (max_depth=3, learning_rate=0.05, max_iter=300): 1.731 °C |
 | Feature list | as in proposal v3, section 8 |
-| Commit hash of the `protocol-frozen` tag | |
+| Commit hash of the `protocol-frozen` tag | printed in results/final/report.md and recorded in DECISIONS.md after `evaluate` (a commit cannot hold its own hash) |

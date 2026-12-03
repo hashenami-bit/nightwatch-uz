@@ -1,0 +1,312 @@
+{
+  "created_at": "2026-12-03T05:17:45.927098+00:00",
+  "selection_commit": "a37dc9a0808721ebcf374b5eb69064d46c7f2535",
+  "selection_tree_clean": true,
+  "last_included_night": "2026-12-02",
+  "final_collection_utc": "2026-12-03T03:15:00+00:00",
+  "n_nights": 19,
+  "k_test": 5,
+  "training_nights": [
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+  ],
+  "test_nights": [
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02"
+  ],
+  "training_rows": 140,
+  "left_out": [],
+  "training_table_sha256": "8b8b5a45be8dfd0e8faea586f5172f78d2dc0b24cccd9ef3933c6299245f08e0",
+  "features": [
+    "location_id",
+    "snap_temp_c",
+    "snap_dewpoint_gap_c",
+    "snap_rh_pct",
+    "snap_wind_kmh",
+    "snap_cloud_pct",
+    "snap_trend_3h_c",
+    "day_max_temp_c",
+    "morning_min_temp_c",
+    "afternoon_cloud_pct"
+  ],
+  "primary_set": "nights.is_complete AND nights.calendar_night_complete",
+  "alert": {
+    "cold_limit_c": 5.0,
+    "categories": "Low > 8 °C, Medium > 5 to 8 °C, High <= 5 °C",
+    "recall_target": 0.8
+  },
+  "metrics": "MAE primary, RMSE second check, bias, R-squared; DM with HLN (h=1), Newey-West lag 1 over nights exactly one day apart; 2-night circular block bootstrap, 10,000 draws, seed 0",
+  "q2": {
+    "n": 140,
+    "nights": 14,
+    "r": 0.5143338728403689,
+    "p_value": 8.022912403927436e-11,
+    "limit": "The ten points of one night share its weather, so the location-nights are not independent; the p-value is a rough guide only. Correlation, not cause."
+  },
+  "selected": {
+    "name": "M1",
+    "params": {
+      "alpha": 10.0
+    },
+    "label": "M1 (alpha=10.0)"
+  },
+  "best_m1": {
+    "params": {
+      "alpha": 10.0
+    },
+    "cv_mae": 1.5346903929535043
+  },
+  "best_m2": {
+    "params": {
+      "max_depth": 3,
+      "learning_rate": 0.05,
+      "max_iter": 300
+    },
+    "cv_mae": 1.7312320745496659
+  },
+  "cv": [
+    {
+      "model": "P0",
+      "params": {},
+      "cv_mae": 5.8825,
+      "fold_mae": [
+        6.065,
+        6.21,
+        5.485,
+        5.7700000000000005
+      ]
+    },
+    {
+      "model": "P1",
+      "params": {},
+      "cv_mae": 1.493625,
+      "fold_mae": [
+        1.4483333333333333,
+        1.6925000000000003,
+        1.6219999999999999,
+        1.2116666666666667
+      ]
+    },
+    {
+      "model": "M1",
+      "params": {
+        "alpha": 0.1
+      },
+      "cv_mae": 1.6743469017758525,
+      "fold_mae": [
+        1.4490780382192234,
+        1.8861891880288204,
+        1.6696646233551657,
+        1.6924557575002002
+      ]
+    },
+    {
+      "model": "M1",
+      "params": {
+        "alpha": 1.0
+      },
+      "cv_mae": 1.6000260033444724,
+      "fold_mae": [
+        1.3372768231314989,
+        1.9083301734700946,
+        1.6414119549522002,
+        1.5130850618240963
+      ]
+    },
+    {
+      "model": "M1",
+      "params": {
+        "alpha": 10.0
+      },
+      "cv_mae": 1.5346903929535043,
+      "fold_mae": [
+        1.266466067563001,
+        2.0995703645538044,
+        1.5378459375654032,
+        1.2348792021318085
+      ]
+    },
+    {
+      "model": "M1",
+      "params": {
+        "alpha": 100.0
+      },
+      "cv_mae": 2.101340749335762,
+      "fold_mae": [
+        2.132992360720903,
+        2.6145057187383736,
+        1.9710024074700367,
+        1.6868625104137334
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 2,
+        "learning_rate": 0.05,
+        "max_iter": 100
+      },
+      "cv_mae": 1.7536215034828704,
+      "fold_mae": [
+        1.5117232201247883,
+        2.3171810366822045,
+        1.6842717271253123,
+        1.501310029999177
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 2,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "cv_mae": 1.7524017177923166,
+      "fold_mae": [
+        1.5453904218426529,
+        2.2566422078164896,
+        1.7027361062971387,
+        1.5048381352129856
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 2,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "cv_mae": 1.7735173314444235,
+      "fold_mae": [
+        1.544661238947402,
+        2.294484399342467,
+        1.7729101933332636,
+        1.4820134941545609
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 2,
+        "learning_rate": 0.1,
+        "max_iter": 300
+      },
+      "cv_mae": 1.7722331003365752,
+      "fold_mae": [
+        1.5322370757761057,
+        2.226332465962269,
+        1.8251667790068997,
+        1.5051960806010272
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "max_iter": 100
+      },
+      "cv_mae": 1.7681176031804102,
+      "fold_mae": [
+        1.5261587346052463,
+        2.347577635520513,
+        1.7499737883652653,
+        1.4487602542306157
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "cv_mae": 1.7312320745496659,
+      "fold_mae": [
+        1.3852188606150757,
+        2.237822943954122,
+        1.784533618387823,
+        1.517352875241642
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 3,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "cv_mae": 1.7735904352923393,
+      "fold_mae": [
+        1.455241593485704,
+        2.2805326426703423,
+        1.829011742343488,
+        1.529575762669823
+      ]
+    },
+    {
+      "model": "M2",
+      "params": {
+        "max_depth": 3,
+        "learning_rate": 0.1,
+        "max_iter": 300
+      },
+      "cv_mae": 1.7588515215308318,
+      "fold_mae": [
+        1.3778628523798548,
+        2.2162094457000365,
+        1.8473855612371768,
+        1.5939482268062597
+      ]
+    }
+  ],
+  "folds": [
+    {
+      "training_nights": 6,
+      "last_training_night": "2026-11-17",
+      "validation": [
+        "2026-11-18",
+        "2026-11-19"
+      ]
+    },
+    {
+      "training_nights": 8,
+      "last_training_night": "2026-11-19",
+      "validation": [
+        "2026-11-22",
+        "2026-11-23"
+      ]
+    },
+    {
+      "training_nights": 10,
+      "last_training_night": "2026-11-23",
+      "validation": [
+        "2026-11-24",
+        "2026-11-25"
+      ]
+    },
+    {
+      "training_nights": 12,
+      "last_training_night": "2026-11-25",
+      "validation": [
+        "2026-11-26",
+        "2026-11-27"
+      ]
+    }
+  ]
+}
