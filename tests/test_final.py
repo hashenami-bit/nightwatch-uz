@@ -1,6 +1,7 @@
 """Tests for the final-evaluation script (D019). All data here is synthetic (made up for the tests)."""
 import json
 import shutil
+from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
 import subprocess
@@ -23,7 +24,8 @@ TRAINING, TEST = DATES[:14], DATES[14:]
 def paths(tmp_path, monkeypatch):
     """Frozen file and protocol copy in a temporary folder; git answers as if HEAD is the tag."""
     protocol = tmp_path / "evaluation_protocol.md"
-    shutil.copy(final.PROTOCOL_FILE, protocol)
+    # The protocol as it was before the real freeze of 3 Dec (section F empty, D020).
+    shutil.copy(Path(__file__).parent / "fixtures" / "evaluation_protocol_draft.md", protocol)
     monkeypatch.setattr(final, "FROZEN_FILE", tmp_path / "frozen_config.json")
     monkeypatch.setattr(final, "PROTOCOL_FILE", protocol)
     answers = {("rev-parse", "HEAD"): "a" * 40, ("rev-list", "-n", "1", final.TAG): "a" * 40,

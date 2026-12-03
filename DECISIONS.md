@@ -597,3 +597,30 @@ Each record: date, decision, reason, and the approval it depends on.
 - **Evaluate.** Run once from the tagged commit, 3 Dec 2026 05:21 UTC. Test predictions are stored in
   the database (purpose `final_evaluation`); the results in `results/final/` were made from those
   stored rows. They are recorded as they came out; nothing above is changed because of them.
+
+## D021 · 2026-12-03 · Data snapshot, query file and Docker Compose added after the cut-off
+
+- **Why.** The approval of 28 Oct (point 4) asks to keep "the lawful data snapshot ... and local
+  database restoration instructions in the assessed repository", and proposal v3 section 7 promised
+  at least six queries and a Docker Compose PostgreSQL. A check on 3 Dec found none of the three in
+  the repository. They change no data, no model and no result.
+- **Snapshot.** `python -m nightwatch.snapshot export` wrote every table of the hosted database to
+  `data/snapshot/` (gzip CSV with header, ordered by primary key, `manifest.json` with row counts and
+  SHA-256) on 3 Dec 2026 06:21 UTC, after the final evaluation. CSV instead of `pg_dump`, because the
+  hosted server runs PostgreSQL 18 and a version-17 `pg_dump` refuses a newer server; CSV loads into
+  any recent version. 3.1 MB in all. The last stored run is 3 Dec 03:07 UTC, before the 03:15 UTC
+  cut-off. The files were scanned for connection strings and tokens (none). `restore` refuses a
+  changed file, refuses a database that already holds collected rows, loads the tables in
+  foreign-key order in one transaction, moves the id sequences past the loaded ids and checks every
+  count.
+- **Queries.** `db/queries.sql` holds seven read-only queries (completeness per point per day,
+  missing slots per day, latest reading and alert per point, night minimum per location-night, cold
+  nights per point, collector failure rate per day, provider forecast against the collected
+  minimum); `python -m nightwatch.queries --markdown docs/query_results.md` writes their results.
+- **Docker.** `docker-compose.yml` starts a local PostgreSQL 17 on port 5433 without a password,
+  reachable only from the same computer. It was not run here (no Docker engine on this Mac); the
+  tested route is a local PostgreSQL 17.
+- **Tests.** 11 new tests (`tests/test_snapshot.py`, `tests/test_queries.py`). The freeze of 3 Dec
+  filled in section F of `docs/evaluation_protocol.md`, which 13 tests of `final.py` had used as
+  their blank template; they now copy `tests/fixtures/evaluation_protocol_draft.md`, the protocol as
+  it was at commit a37dc9a. The real protocol file is unchanged.

@@ -9,14 +9,15 @@ conditions and it is not a frost warning.
 
 ## Status
 
-**Approved on 28 Oct 2026** by the Module Leader as a small exploratory study
-(`docs/approval/2026-10-28-module-leader-approval.md`). Data cut-off: last included night **2 Dec 2026**, final collection **3 Dec 2026 08:15** Asia/Tashkent.
-It was fixed before collection as 30 Nov / 1 Dec (`DECISIONS.md`, D006) and moved once, with the Module
-Leader's written approval of 19 Nov 2026, after a scheduler fault lost the first 14 nights (D013,
-`docs/approval/2026-11-19-module-leader-cutoff-extension.md`). Real collection
-starts once the hosted database is connected. Until then the
-code is tested with synthetic data only (`tests/fixtures`).
-See `DECISIONS.md` for the approval record and every later change.
+**Collection finished.** Approved on 28 Oct 2026 by the Module Leader as a small exploratory study
+(`docs/approval/2026-10-28-module-leader-approval.md`). Collection ran from 28 Oct 2026 to the data
+cut-off: last included night **2 Dec 2026**, final collection **3 Dec 2026 08:15** Asia/Tashkent. The
+cut-off was fixed before collection as 30 Nov / 1 Dec (`DECISIONS.md`, D006) and moved once, with the
+Module Leader's written approval of 19 Nov 2026, after a scheduler fault lost the first 14 nights
+(D013, `docs/approval/2026-11-19-module-leader-cutoff-extension.md`). Result: **19 complete calendar
+nights** (minimum 18). The protocol was frozen on 3 Dec (tag `protocol-frozen`) and the final
+evaluation run once (D020, `results/final/report.md`). All collected data are in `data/snapshot/`
+(D021). The four checkpoint records are in `docs/CHECKPOINTS.md`. See `DECISIONS.md` for every change.
 
 ## Evaluation controls (from the approval)
 
@@ -51,6 +52,9 @@ The full rules are in `docs/evaluation_protocol.md`. In short:
 | Hourly schedule (on since 28 Oct, D007) with an external backup timer (D008) | `.github/workflows/collect.yml`, `docs/backup_timer.md` |
 | Dashboard (Streamlit) and small API (FastAPI) with the field-report form, provisional model from the first 13 nights only (D018) | `app/dashboard.py`, `src/nightwatch/board.py`, `src/nightwatch/api.py` |
 | Final-evaluation script: split, selection on training nights, freeze checks, test predictions once, all results and charts (D019) | `src/nightwatch/final.py` |
+| Data snapshot of every stored row, with export and checked restore (D021) | `data/snapshot/`, `src/nightwatch/snapshot.py` |
+| Seven stakeholder and monitoring queries with a runner; results on the snapshot (D021) | `db/queries.sql`, `src/nightwatch/queries.py`, `docs/query_results.md` |
+| Local PostgreSQL in Docker (optional) | `docker-compose.yml` |
 | Tests on every push | `.github/workflows/tests.yml`, `tests/` |
 
 ## Run the tests
@@ -88,6 +92,40 @@ first 13 complete calendar nights and writes nothing):
 ```bash
 uv run python -m nightwatch.develop
 ```
+
+## Rebuild the database from the data snapshot
+
+No access to the hosted database is needed. Use any **empty** PostgreSQL database (version 14 or
+later). `restore` creates the tables from `db/schema.sql`, checks every file against
+`data/snapshot/manifest.json`, loads all rows and checks the counts. It refuses a database that
+already holds collected data.
+
+With a local PostgreSQL (tested on PostgreSQL 17, macOS):
+
+```bash
+createdb nightwatch_local
+```
+
+```bash
+DATABASE_URL=postgresql:///nightwatch_local uv run python -m nightwatch.snapshot restore
+```
+
+Or with Docker instead of a local PostgreSQL (`docker-compose.yml`; not run on the author's
+computer, which has no Docker engine):
+
+```bash
+docker compose up -d
+```
+
+```bash
+DATABASE_URL=postgresql://postgres@localhost:5433/nightwatch uv run python -m nightwatch.snapshot restore
+```
+
+Then, with the same `DATABASE_URL`, everything else runs on the restored data: the queries
+(`uv run python -m nightwatch.queries`), the coverage report (`uv run python -m nightwatch.nights
+--report-only`), the results again from the stored predictions (`uv run python -m nightwatch.final
+report`) and the dashboard. The snapshot itself was made with `uv run python -m nightwatch.snapshot
+export` (reads only).
 
 ## Run the dashboard and the API
 

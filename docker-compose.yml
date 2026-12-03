@@ -1,0 +1,16 @@
+# Local PostgreSQL for marking and the viva (proposal v3 section 7, D021). Local use only:
+# no password, reachable only from this computer. Start:  docker compose up -d
+# Then:  DATABASE_URL=postgresql://postgres@localhost:5433/nightwatch
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: nightwatch
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nightwatch"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

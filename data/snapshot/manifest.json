@@ -1,0 +1,64 @@
+{
+  "what": "NightWatch UZ collected data, all tables, as stored by the collector and the pipeline",
+  "exported_at_utc": "2026-12-03T06:21:47Z",
+  "source_server": "18.7 (3190d2f)",
+  "format": "gzip-compressed CSV with a header row, one file per table, ordered by primary key",
+  "licence": "Weather data: Open-Meteo (open-meteo.com), CC BY 4.0. Collected by this project's collector.",
+  "tables": {
+    "locations": {
+      "file": "locations.csv.gz",
+      "rows": 10,
+      "sha256": "339a2e8a56a32d3909830424fce526891eb4b3f5c12c7ea61d65db67225e0ad8"
+    },
+    "collection_runs": {
+      "file": "collection_runs.csv.gz",
+      "rows": 1401,
+      "sha256": "1443f861156a9fa096a62a9a55a54b91b8d9088f7cda99af538a9fdc078c9abc"
+    },
+    "raw_responses": {
+      "file": "raw_responses.csv.gz",
+      "rows": 1195,
+      "sha256": "d5cf3f24e0b9496faddf75be448b1df899c1822f99ee26beeced5498ccb40ef4"
+    },
+    "observations": {
+      "file": "observations.csv.gz",
+      "rows": 5840,
+      "sha256": "336d0f00618673429780fcc52e6a45109b869d755d72c71cd028daaa7792fef4"
+    },
+    "current_conditions": {
+      "file": "current_conditions.csv.gz",
+      "rows": 11950,
+      "sha256": "1bc461b5ba0d1fa4f5bf09604a471a74f3969c04d0867b28d1a4f353c3d831b5"
+    },
+    "provider_forecasts": {
+      "file": "provider_forecasts.csv.gz",
+      "rows": 274850,
+      "sha256": "321dc8663e8b53d2412f883560b748e7364337c64d8851e387f0ded9d434bfd2"
+    },
+    "nights": {
+      "file": "nights.csv.gz",
+      "rows": 350,
+      "sha256": "e83ef3efbe448b28cb7f44d12ea5ea11b39a522d25e2facc808fccb2fa8fbae4"
+    },
+    "field_reports": {
+      "file": "field_reports.csv.gz",
+      "rows": 0,
+      "sha256": "19563fda64815a23383a3f505007c122d56c3d418991fa84049100ce7c5d305f"
+    },
+    "data_quality_log": {
+      "file": "data_quality_log.csv.gz",
+      "rows": 823,
+      "sha256": "f4ab969dac5dd2986e45e1f797b381182256ed356fa27d55eebe036ad46361a8"
+    },
+    "model_runs": {
+      "file": "model_runs.csv.gz",
+      "rows": 4,
+      "sha256": "382b25b1e14cbc61ce1a71aaab20795ed1f4fb2b98e80723872d2da9afad8fc1"
+    },
+    "predictions": {
+      "file": "predictions.csv.gz",
+      "rows": 200,
+      "sha256": "89d9e3022e2118e2e72fc97266765afef01833d1ed51c6569af5bd002ef9d634"
+    }
+  }
+}
