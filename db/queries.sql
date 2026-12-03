@@ -5,14 +5,24 @@
 
 -- name: q1_completeness_per_point_per_day
 -- why: Is each point's hourly record complete? Live, not back-filled, hourly values out of 24.
-SELECT l.name AS point,
-       (o.observed_at AT TIME ZONE 'Asia/Tashkent')::date AS day,
-       count(*) FILTER (WHERE o.is_live AND NOT o.is_backfill) AS live_hours,
-       round(100.0 * count(*) FILTER (WHERE o.is_live AND NOT o.is_backfill) / 24, 1) AS pct_of_24
-  FROM observations o
-  JOIN locations l USING (location_id)
- GROUP BY l.location_id, l.name, day
- ORDER BY day, l.location_id;
+--      Every point-day from the first to the last stored day is listed, so a day with no data shows 0.
+WITH days AS (
+    SELECT generate_series(min((observed_at AT TIME ZONE 'Asia/Tashkent')::date),
+                           max((observed_at AT TIME ZONE 'Asia/Tashkent')::date), interval '1 day')::date AS day
+      FROM observations
+), live AS (
+    SELECT location_id, (observed_at AT TIME ZONE 'Asia/Tashkent')::date AS day, count(*) AS n
+      FROM observations
+     WHERE is_live AND NOT is_backfill
+     GROUP BY 1, 2
+)
+SELECT l.name AS point, d.day,
+       COALESCE(live.n, 0) AS live_hours,
+       round(100.0 * COALESCE(live.n, 0) / 24, 1) AS pct_of_24
+  FROM days d
+ CROSS JOIN locations l
+  LEFT JOIN live ON live.location_id = l.location_id AND live.day = d.day
+ ORDER BY d.day, l.location_id;
 
 -- name: q2_missing_schedule_slots_per_day
 -- why: How many timer slots had no run at all? From the missing-run check (rule missing_run, D011).
@@ -25,8 +35,8 @@ SELECT ((substring(detail FROM 'slot ([0-9-]+ [0-9:]+)Z')::timestamp AT TIME ZON
  ORDER BY day;
 
 -- name: q3_latest_reading_and_alert_per_point
--- why: What the farm manager sees first: the latest reading and the latest selected-model
---      prediction with its alert level (Low > 8 C, Medium 5-8 C, High <= 5 C = alert).
+-- why: Per point, the latest reading and the selected model's latest final-evaluation prediction
+--      with its alert level (Low > 8 C, Medium 5-8 C, High <= 5 C = alert).
 SELECT l.name AS point,
        to_char(c.valid_time AT TIME ZONE 'Asia/Tashkent', 'YYYY-MM-DD HH24:MI') AS latest_reading_local,
        c.temperature_c,
@@ -46,6 +56,7 @@ SELECT l.name AS point,
                        FROM predictions pr
                        JOIN nights n USING (night_id)
                       WHERE n.location_id = l.location_id
+                        AND pr.purpose = 'final_evaluation'
                         AND pr.model_name LIKE 'M1%'
                       ORDER BY n.night_date DESC, pr.created_at DESC
                       LIMIT 1) p ON true

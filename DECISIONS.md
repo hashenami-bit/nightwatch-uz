@@ -624,3 +624,16 @@ Each record: date, decision, reason, and the approval it depends on.
   filled in section F of `docs/evaluation_protocol.md`, which 13 tests of `final.py` had used as
   their blank template; they now copy `tests/fixtures/evaluation_protocol_draft.md`, the protocol as
   it was at commit a37dc9a. The real protocol file is unchanged.
+- **Code review (3 Dec, after the first push).** An independent review found nothing wrong with the
+  committed snapshot and eight smaller risks for later use, all fixed: the export now reads every
+  table in one read-only REPEATABLE READ transaction; dates are written as ISO in UTC; `restore`
+  needs `DATABASE_URL` in the environment and never falls back to `.streamlit/secrets.toml` (the
+  hosted database), checks for existing rows before it creates anything, and works in any schema;
+  query q1 lists point-days with no data as 0; query q3 reads only final-evaluation predictions;
+  README wording fixed. Two more tests (awkward values such as empty text against NULL, commas,
+  quotes, new lines and nested JSON; nothing created in a database that already has data).
+- **A test record in the hosted database.** While taking a dashboard screenshot for the report on
+  3 Dec, a test field report (Tashkent, night of 2 Dec, 5.0 °C) was saved to the hosted database
+  at 07:03 UTC, because the dashboard used `.streamlit/secrets.toml` instead of the local database
+  it was meant to use. It came after the snapshot, so `data/snapshot/` does not contain it, and
+  field reports are never used in the evaluation.

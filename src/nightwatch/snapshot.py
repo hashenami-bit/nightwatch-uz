@@ -17,10 +17,12 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import psycopg
 from psycopg import sql
 
 from . import db
@@ -50,10 +52,32 @@ def _primary_key(conn, table: str) -> list[str]:
     return [r[0] for r in rows]
 
 
+def _pin_formats(conn) -> None:
+    """ISO dates and UTC, so the text in the files never depends on a session setting."""
+    conn.execute("SET DateStyle = ISO")
+    conn.execute("SET TimeZone = 'UTC'")
+
+
 def export(conn, out_dir: Path) -> dict:
-    """Write one <table>.csv.gz per table (ordered by primary key) and manifest.json."""
+    """Write one <table>.csv.gz per table (ordered by primary key) and manifest.json.
+
+    All tables are read in one read-only REPEATABLE READ transaction, so the files and the counts
+    show the same moment even if something writes to the database during the export.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     files = {}
+    conn.rollback()
+    old_level, old_ro = conn.isolation_level, conn.read_only
+    conn.isolation_level, conn.read_only = psycopg.IsolationLevel.REPEATABLE_READ, True
+    try:
+        _pin_formats(conn)
+        return _export_tables(conn, out_dir, files)
+    finally:
+        conn.rollback()
+        conn.isolation_level, conn.read_only = old_level, old_ro
+
+
+def _export_tables(conn, out_dir: Path, files: dict) -> dict:
     for table in TABLES:
         order = sql.SQL(", ").join(sql.Identifier(c) for c in _primary_key(conn, table))
         query = sql.SQL("COPY (SELECT * FROM {} ORDER BY {}) TO STDOUT WITH (FORMAT csv, HEADER true)").format(
@@ -74,7 +98,6 @@ def export(conn, out_dir: Path) -> dict:
         "tables": files,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    conn.rollback()
     return manifest
 
 
@@ -89,13 +112,17 @@ def restore(conn, in_dir: Path) -> dict:
         info = manifest["tables"][table]
         if _sha256(in_dir / info["file"]) != info["sha256"]:
             raise RestoreRefused(f"{info['file']} does not match the SHA-256 in manifest.json")
-    db.apply_schema(conn)
+    # The empty check comes before anything is created, so a wrong target is left untouched.
     for table in TABLES:
-        if table == "locations":
+        if table == "locations" or conn.execute("SELECT to_regclass(%s)", (table,)).fetchone()[0] is None:
             continue
         if conn.execute(sql.SQL("SELECT EXISTS (SELECT 1 FROM {})").format(sql.Identifier(table))).fetchone()[0]:
+            conn.rollback()
             raise RestoreRefused(f"table {table} already has rows: restore only into an empty database")
-    conn.commit()  # end the read-only checks, so the load below is one real transaction
+    conn.rollback()
+    db.apply_schema(conn)
+    _pin_formats(conn)
+    conn.commit()  # end the checks, so the load below is one real transaction
     loaded = {}
     with conn.transaction():
         # The schema seeds the ten points; the snapshot's own rows replace them.
@@ -114,9 +141,12 @@ def restore(conn, in_dir: Path) -> dict:
                 raise RestoreRefused(f"{table}: loaded {rows} rows, manifest says {manifest['tables'][table]['rows']}")
             loaded[table] = rows
         # Move each id sequence past the loaded ids, so new rows (a new field report) get fresh ids.
-        for table, column in conn.execute(
-                """SELECT table_name, column_name FROM information_schema.columns
-                    WHERE table_schema = 'public' AND column_default LIKE 'nextval(%%'""").fetchall():
+        serials = conn.execute(
+            """SELECT table_name, column_name FROM information_schema.columns
+                WHERE table_schema = current_schema() AND column_default LIKE 'nextval(%%'""").fetchall()
+        if not serials:
+            raise RestoreRefused("no id sequences found in the current schema; nothing was loaded")
+        for table, column in serials:
             conn.execute(
                 sql.SQL("SELECT setval(pg_get_serial_sequence(%s, %s), COALESCE((SELECT max({}) FROM {}), 0) + 1, false)")
                 .format(sql.Identifier(column), sql.Identifier(table)), (table, column))
@@ -132,10 +162,13 @@ def main(argv: list[str] | None = None) -> int:
     re_.add_argument("--from", dest="src", type=Path, default=DEFAULT_DIR)
     args = ap.parse_args(argv)
 
-    dsn = db.dsn_from_env_or_secrets()
+    # restore never falls back to .streamlit/secrets.toml: that file points at the hosted database.
+    dsn = os.environ.get("DATABASE_URL") if args.cmd == "restore" else db.dsn_from_env_or_secrets()
     if not dsn:
-        print("Set DATABASE_URL first (see README, 'Restore the data snapshot').", file=sys.stderr)
+        print("Set DATABASE_URL first (README, 'Rebuild the database from the data snapshot').", file=sys.stderr)
         return 2
+    target = psycopg.conninfo.conninfo_to_dict(dsn)
+    print(f"Database: {target.get('dbname', '?')} on {target.get('host') or 'this computer'}")
     with db.connect(dsn) as conn:
         if args.cmd == "export":
             m = export(conn, args.out)

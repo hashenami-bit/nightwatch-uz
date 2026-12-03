@@ -95,8 +95,9 @@ uv run python -m nightwatch.develop
 
 ## Rebuild the database from the data snapshot
 
-No access to the hosted database is needed. Use any **empty** PostgreSQL database (version 14 or
-later). `restore` creates the tables from `db/schema.sql`, checks every file against
+No access to the hosted database is needed. Use any **empty** PostgreSQL database (version 15 or
+later; tested on 17, collected on 18). `DATABASE_URL` must be set in the environment: `restore` never
+uses `.streamlit/secrets.toml`, which points at the hosted database. `restore` creates the tables from `db/schema.sql`, checks every file against
 `data/snapshot/manifest.json`, loads all rows and checks the counts. It refuses a database that
 already holds collected data.
 
@@ -111,7 +112,7 @@ DATABASE_URL=postgresql:///nightwatch_local uv run python -m nightwatch.snapshot
 ```
 
 Or with Docker instead of a local PostgreSQL (`docker-compose.yml`; not run on the author's
-computer, which has no Docker engine):
+computer, which has no Docker engine; `docker compose down` deletes the data):
 
 ```bash
 docker compose up -d

@@ -26,6 +26,8 @@ def target():
         a.execute(f'CREATE DATABASE "{name}"')
     with db.connect(f"{base}/{name}") as c:
         yield c
+    with psycopg.connect(base + "/postgres", autocommit=True) as a:
+        a.execute(f'DROP DATABASE IF EXISTS "{name}"')
 
 
 def collect_two_runs(conn):
@@ -92,7 +94,36 @@ def test_restore_refuses_a_database_with_data(conn, tmp_path):
     assert table_counts(conn)["collection_runs"] == 2
 
 
-def test_cli_without_database_url_explains(monkeypatch, capsys):
-    monkeypatch.setattr(db, "dsn_from_env_or_secrets", lambda: None)
+def test_restore_never_falls_back_to_the_secrets_file(monkeypatch, capsys):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(db, "dsn_from_env_or_secrets", lambda: "postgresql:///must_not_be_used")
     assert snapshot.main(["restore"]) == 2
     assert "DATABASE_URL" in capsys.readouterr().err
+
+
+def test_awkward_values_survive_the_round_trip(conn, target, tmp_path):
+    collect_two_runs(conn)
+    conn.execute("INSERT INTO data_quality_log (rule_name, action, detail) VALUES "
+                 "('a', 'flagged', ''), ('b', 'flagged', NULL), ('c', 'flagged', %s)",
+                 ('comma, "quote" and\nnew line',))
+    conn.execute("INSERT INTO model_runs (git_commit, data_snapshot_sha256, model_name, parameters, metrics) "
+                 "VALUES ('x', %s, 'M1', %s, NULL)",
+                 ("0" * 64, '{"alpha": 10.0, "grid": [0.1, 1, 10], "nested": {"a": null}}'))
+    conn.commit()
+    snapshot.export(conn, tmp_path)
+    snapshot.restore(target, tmp_path)
+    q = "SELECT rule_name, detail, detail IS NULL FROM data_quality_log WHERE rule_name IN ('a','b','c') ORDER BY 1"
+    assert target.execute(q).fetchall() == conn.execute(q).fetchall() == [
+        ("a", "", False), ("b", None, True), ("c", 'comma, "quote" and\nnew line', False)]
+    q = "SELECT parameters, metrics FROM model_runs"
+    assert target.execute(q).fetchall() == conn.execute(q).fetchall()
+
+
+def test_restore_into_a_database_with_data_creates_nothing(conn, tmp_path):
+    collect_two_runs(conn)
+    snapshot.export(conn, tmp_path)
+    conn.execute("DROP TABLE predictions")
+    conn.commit()
+    with pytest.raises(snapshot.RestoreRefused, match="already has rows"):
+        snapshot.restore(conn, tmp_path)
+    assert conn.execute("SELECT to_regclass('predictions')").fetchone()[0] is None

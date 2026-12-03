@@ -1,10 +1,10 @@
 # Query results
 
-Made by `python -m nightwatch.queries --markdown docs/query_results.md` on a database rebuilt from `data/snapshot/` (3 Dec 2026, from a clean checkout of the D021 commit before this file was added; same snapshot and code).
+Made by `python -m nightwatch.queries --markdown docs/query_results.md` on a local database rebuilt from `data/snapshot/` with `python -m nightwatch.snapshot restore` (3 Dec 2026).
 
 ## q1_completeness_per_point_per_day
 
-Is each point's hourly record complete? Live, not back-filled, hourly values out of 24.
+Is each point's hourly record complete? Live, not back-filled, hourly values out of 24. Every point-day from the first to the last stored day is listed, so a day with no data shows 0.
 
 370 rows.
 
@@ -409,7 +409,7 @@ How many timer slots had no run at all? From the missing-run check (rule missing
 
 ## q3_latest_reading_and_alert_per_point
 
-What the farm manager sees first: the latest reading and the latest selected-model prediction with its alert level (Low > 8 C, Medium 5-8 C, High <= 5 C = alert).
+Per point, the latest reading and the selected model's latest final-evaluation prediction with its alert level (Low > 8 C, Medium 5-8 C, High <= 5 C = alert).
 
 10 rows.
 
