@@ -637,3 +637,21 @@ Each record: date, decision, reason, and the approval it depends on.
   at 07:03 UTC, because the dashboard used `.streamlit/secrets.toml` instead of the local database
   it was meant to use. It came after the snapshot, so `data/snapshot/` does not contain it, and
   field reports are never used in the evaluation.
+
+## D022 · 2026-12-03 · Q2 computed with the approved within-point method
+
+- **What was wrong.** Proposal v3 (approved 28 Oct) defines Q2 as the Pearson correlation of the
+  18:00 dew-point gap and the overnight drop **after removing each point's own mean**, on training
+  nights only, with a 95% moving-block bootstrap interval from blocks of 3 consecutive calendar
+  nights. `final.pearson_q2` (D019, frozen with the protocol on 3 Dec) computed a plain pooled
+  Pearson r with no interval. A fact-check of the report found the difference on 3 Dec, after the
+  final evaluation.
+- **Effect.** The pooled r (0.514, `results/final/`) mixes two things: dry points also drop more
+  on average. The approved within-point r on the 14 training nights is **0.362**, p = 2.2e-05
+  (129 degrees of freedom), 95% interval 0.23 to 0.58 (10 usable blocks; 10,000 resamples, seed 0).
+  Same direction, weaker link. Q2 is exploratory and no model uses it, so the selection, the test
+  predictions and Q1, Q3 and Q4 are not affected.
+- **Change.** New module `src/nightwatch/q2.py` (`python -m nightwatch.q2 --markdown
+  docs/q2_within_point.md`), 4 tests on made-up data (`tests/test_q2.py`). `final.py` and
+  `results/final/` are left exactly as frozen; the report gives the approved number and says why
+  it differs from `results/final/`.

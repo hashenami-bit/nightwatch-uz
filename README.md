@@ -54,6 +54,7 @@ The full rules are in `docs/evaluation_protocol.md`. In short:
 | Final-evaluation script: split, selection on training nights, freeze checks, test predictions once, all results and charts (D019) | `src/nightwatch/final.py` |
 | Data snapshot of every stored row, with export and checked restore (D021) | `data/snapshot/`, `src/nightwatch/snapshot.py` |
 | Seven stakeholder and monitoring queries with a runner; results on the snapshot (D021) | `db/queries.sql`, `src/nightwatch/queries.py`, `docs/query_results.md` |
+| Q2 with the approved within-point method (D022) | `src/nightwatch/q2.py`, `docs/q2_within_point.md` |
 | Local PostgreSQL in Docker (optional) | `docker-compose.yml` |
 | Tests on every push | `.github/workflows/tests.yml`, `tests/` |
 
