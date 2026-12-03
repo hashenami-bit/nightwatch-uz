@@ -579,3 +579,21 @@ Each record: date, decision, reason, and the approval it depends on.
   writes nothing on its own; a missing or changed committed file, or a night complete outside the
   split, stops evaluate; after a crash `report` remakes the results from the kept predictions; the
   report's MAE equals the MAE recomputed from the stored rows; a test database is refused.
+
+## D020 · 2026-12-03 · Data cut-off reached; protocol frozen; final evaluation run once
+
+- **Collection.** Closed at 3 Dec 2026 08:15 Asia/Tashkent (03:15 UTC) as fixed in D013; later
+  collector runs print "Collection closed at the data cut-off" and store nothing. The coverage check
+  of 3 Dec (collect run 47032812810, 04:07 UTC) reported **19 complete calendar nights** (12–19 Nov and
+  22 Nov–2 Dec) of 35 finished nights; the approved minimum is 18. Nights 20 and 21 Nov stay lost (D014).
+- **Practice.** `practice` was run once on the real database on 3 Dec before `select` (first 13
+  nights only, nothing written). It finished without errors.
+- **Select.** Run once on 3 Dec after 08:30 Tashkent. N = 19, k = 5. Training nights 12–19 Nov and
+  22–27 Nov (14); test nights 28 Nov–2 Dec (5). Selected on training nights only: M1 (ridge,
+  alpha = 10.0); cross-validation MAE M1 1.535 °C, M2 1.731 °C. Written to `docs/frozen_config.json`
+  and section F of `docs/evaluation_protocol.md`.
+- **Freeze.** Commit `9df1d23b71cac821de24c520a1848a9a0c3598ef`, tagged `protocol-frozen` and pushed
+  before any test prediction was made.
+- **Evaluate.** Run once from the tagged commit, 3 Dec 2026 05:21 UTC. Test predictions are stored in
+  the database (purpose `final_evaluation`); the results in `results/final/` were made from those
+  stored rows. They are recorded as they came out; nothing above is changed because of them.
